@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta property="og:title" content="✍️ אלופת האיות">
+<meta property="og:description" content="משחק איות לכיתה ד׳ – בואי לשחק!">
+<title>✍️ אלופת האיות</title>
+<style>
+:root{--bg1:#FDEBFF;--bg2:#E0F4FF;--ink:#2D3047;--card:#fff;--muted:#7A7F9A;--pri:#7B4DFF;--ok:#12B886;--bad:#FA5252;--sun:#FFD43B;--hl:#FF6B00;--sh:0 6px 0 rgba(45,48,71,.15)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{font-family:"Rubik","Varela Round","Arial Hebrew",Arial,sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2));min-height:100vh;overflow-x:hidden}
+#app{max-width:760px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:clamp(30px,7vw,48px);margin:6px 0;text-align:center}
+h2{font-size:clamp(22px,5vw,32px);margin:8px 0;text-align:center}
+button{font-family:inherit;cursor:pointer;border:none;color:var(--ink)}
+button:active{transform:translateY(4px)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block-end:6px}
+.pill{background:var(--card);border-radius:999px;padding:8px 16px;font-size:19px;box-shadow:var(--sh);font-weight:bold;white-space:nowrap}
+.iconbtn{background:var(--card);border-radius:16px;font-size:24px;padding:8px 13px;box-shadow:var(--sh)}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.letters{display:flex;justify-content:center;gap:6px;margin:8px 0 14px;flex-wrap:wrap}
+.letters span{display:inline-flex;width:clamp(40px,11vw,58px);height:clamp(40px,11vw,58px);align-items:center;justify-content:center;border-radius:14px;font-size:clamp(24px,6vw,34px);font-weight:bold;color:#fff;box-shadow:var(--sh);animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:10px}
+.lvl{background:var(--card);border-radius:24px;padding:16px 10px;box-shadow:var(--sh);font-size:21px;font-weight:bold;display:flex;flex-direction:column;align-items:center;gap:4px}
+.lvl .emo{font-size:50px}
+.lvl .st{font-size:20px;letter-spacing:2px}
+.namebox{display:flex;justify-content:center;gap:8px;align-items:center;flex-wrap:wrap}
+.namebox input{font-family:inherit;font-size:21px;padding:8px 14px;border-radius:14px;border:3px solid #ddd;width:180px;text-align:center}
+.big{background:var(--pri);color:#fff;border-radius:20px;font-size:21px;padding:13px 24px;box-shadow:var(--sh);font-weight:bold}
+.big.alt{background:var(--ok)}.big.gray{background:#B8BCD6;color:var(--ink)}.big.warm{background:var(--hl)}
+.card{background:var(--card);border-radius:28px;box-shadow:var(--sh);padding:18px;margin:10px auto;text-align:center}
+.emoji{font-size:clamp(56px,14vw,80px);line-height:1.1}
+.sent{font-size:clamp(22px,5.4vw,30px);line-height:1.6;margin-top:6px}
+.blank{display:inline-block;min-width:90px;border-bottom:4px dashed var(--pri);color:var(--pri)}
+.opts{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.opt{background:var(--sun);border-radius:22px;font-size:clamp(26px,6.5vw,36px);font-weight:bold;min-width:120px;padding:12px 20px;box-shadow:var(--sh)}
+.opt.ok{background:#8CE99A}.opt.no{background:#FFC9C9;opacity:.7}
+.msg{min-height:70px;text-align:center;font-size:clamp(19px,4.6vw,26px);font-weight:bold;margin:10px 0}
+.msg.ok{color:#0b8a63}.msg.bad{color:#d63939}
+.hl{color:var(--hl);text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:6px}
+.bigword{font-size:clamp(40px,11vw,64px);font-weight:bold;letter-spacing:2px}
+.box{display:inline-block;width:1.1em;border:4px dashed var(--pri);border-radius:12px;color:var(--pri);margin:0 2px}
+.progress{height:14px;background:#ffffffaa;border-radius:99px;overflow:hidden;margin:6px auto 0}
+.progress div{height:100%;background:linear-gradient(90deg,var(--ok),var(--pri));transition:width .4s}
+.tok{background:#F1F3F5;border-radius:14px;font-size:clamp(22px,5.4vw,30px);padding:8px 14px;margin:5px;box-shadow:0 4px 0 rgba(45,48,71,.12)}
+.tok.ok{background:#8CE99A}.tok.no{background:#FFC9C9}
+.slots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;min-height:66px;margin:10px 0}
+.slot{width:clamp(44px,11vw,58px);height:clamp(52px,13vw,66px);border-radius:14px;border:3px dashed #B8BCD6;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,7vw,38px);font-weight:bold;background:#fff}
+.slot.f{border-style:solid;border-color:var(--pri)}
+.tile{width:clamp(48px,12vw,62px);height:clamp(52px,13vw,66px);border-radius:14px;background:var(--sun);font-size:clamp(28px,7vw,38px);font-weight:bold;box-shadow:var(--sh)}
+.tile.used{visibility:hidden}
+.timer{font-size:28px;font-weight:bold}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-10px)}50%{transform:translateX(10px)}75%{transform:translateX(-6px)}}
+.pop{animation:pop .45s}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.confetti{position:fixed;top:-40px;font-size:30px;pointer-events:none;animation:fall linear forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.cert{background:var(--card);border:10px solid var(--sun);border-radius:30px;padding:26px;text-align:center;max-width:620px;margin:20px auto;box-shadow:var(--sh)}
+.medal{font-size:80px}
+.hardlist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.hardlist span{background:#fff;border-radius:12px;padding:6px 12px;font-size:22px;font-weight:bold;box-shadow:0 3px 0 rgba(0,0,0,.08)}
+@media (max-width:480px){.levels{grid-template-columns:1fr 1fr}.lvl{font-size:17px}.lvl .emo{font-size:40px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+var RAW=`
+תלמיד|טלמיד|ה___ הכין שיעורי בית|🧑‍🎓
+טלפון|תלפון|אמא דיברה ב___ עם סבתא|📱
+עכשיו|אכשיו|אני רוצה לשחק ___!|⏰
+אוכל|עוכל|ה___ במסעדה היה טעים|🍽️
+עיפרון|איפרון|כתבתי את המבחן ב___|✏️
+חתול|כתול,חטול|ה___ שתה חלב|🐱
+כלב|קלב|ה___ נובח על הדוור|🐶
+קיץ|כיץ|ב___ הולכים לים|☀️
+כיתה|קיתה,כיטה|אני לומדת ב___ ד׳|🏫
+סבתא|שבתא,סבטא|___ אפתה לי עוגיות|👵
+שמלה|סמלה|לבשתי ___ חדשה למסיבה|👗
+משחק|מסחק,משכק|זה ה___ הכי כיפי שיש|🎲
+טעים|תעים,טאים|המרק של אבא ___ מאוד|😋
+תפוח|טפוח,תפוך|אכלתי ___ אדום|🍎
+טיול|תיול|יצאנו ל___ בטבע|🥾
+מטוס|מתוס,מטוש|ה___ טס בשמיים|✈️
+אבטיח|אבתיח,אבטיך|ב___ יש הרבה גרעינים|🍉
+חלון|כלון|פתחתי את ה___ כי היה חם|🪟
+מכתב|מחתב,מכטב|שלחתי ___ לחברה שלי|✉️
+חנות|חנוט|קנינו נעליים ב___|🏪
+ירקות|ירכות,ירקוט|אני אוכלת ___ כל יום|🥕
+קשת|כשת,קשט|אחרי הגשם ראינו ___ בשמיים|🌈
+מקלחת|מכלחת,מקלכת|אחרי האימון נכנסתי ל___|🚿
+אגם|עגם|ברווזים שוחים ב___|🦆
+עננים|אננים|בשמיים יש ___ אפורים|☁️
+אמבטיה|אמבתיה,עמבטיה|אחי הקטן מתרחץ ב___|🛁
+אוטובוס|אותובוס,עוטובוס|נסענו ב___ לבית הספר|🚌
+עגבנייה|אגבנייה|בסלט יש ___ ומלפפון|🍅
+עוגה|אוגה|אמא אפתה ___ שוקולד|🎂
+אחות|אכות,אחוט|יש לי ___ גדולה|👧
+שולחן|שולכן|הספר מונח על ה___|🪑
+מחברת|מכברת,מחברט|כתבתי את השיעורים ב___|📓
+כדור|קדור,חדור|שיחקנו ב___ בהפסקה|⚽
+עשר|עסר|יש לי ___ אצבעות|🔟
+שדה|סדה|פרחים צומחים ב___|🌻
+ישראל|יסראל|אני גרה בארץ ___|🇮🇱
+תות|טות,תוט|ה___ אדום ומתוק|🍓
+טבעת|תבעת,טבאת|לאמא יש ___ זהב|💍
+מעטפה|מאטפה,מעתפה|שמתי את המכתב ב___|📨
+מטרייה|מתרייה|כשיורד גשם פותחים ___|☂️
+תיק|טיק,תיכ|שמתי את הספרים ב___|🎒
+מקרר|מכרר|החלב נמצא ב___|🧊
+פרח|פרך|קטפתי ___ לאמא|🌷
+אריה|עריה|ה___ הוא מלך החיות|🦁
+עכבר|אכבר,עחבר|ה___ ברח מהחתול|🐭
+תלבושת|טלבושת,תלבוסת|לבשתי ___ אחידה|👕
+טרקטור|תרקטור,טרכטור|ה___ עובד בשדה|🚜
+קרטיב|כרטיב,קרתיב|בקיץ אכלתי ___ קר|🍦
+סבון|שבון|שוטפים ידיים במים ו___|🧼
+כיסא|קיסא,כיסע|ישבתי על ה___|🪑
+ארנב|ערנב|ה___ אוכל גזר|🐰
+ענבים|אנבים|בבוקר אכלתי ___ ירוקים|🍇
+מטבח|מתבח,מטבך|אבא מבשל ב___|🍳
+חופשה|כופשה,חופסה|ב___ נסענו לאילת|🏖️
+מחשב|מכשב,מחסב|אני מקלידה ב___|💻
+תרנגול|טרנגול|ה___ קורא קוקוריקו בבוקר|🐓
+טוסט|תוסט,טוסת|אכלתי ___ עם גבינה|🥪
+שבוע|שבוא|יש שבעה ימים ב___|📅
+קטן|כטן,קתן|אחי ה___ בן שלוש|👶
+בטן|בתן|אכלתי יותר מדי וכואבת לי ה___|🤢
+חבילה|כבילה|הדוור הביא לנו ___|📦
+מתנה|מטנה|קיבלתי ___ ליום ההולדת|🎁
+סוסה|שוסה,סוסא|ה___ רצה בשדה|🐴
+`;
+(function(){
+"use strict";
+var WORDS=RAW.trim().split("\n").map(function(l){var p=l.split("|");return {w:p[0],bad:p[1].split(","),s:p[2],e:p[3]};});
+var COLORS=["#FF6B6B","#4DABF7","#FFA94D","#7B4DFF","#20C997","#F06595","#FAB005","#5C7CFA"];
+var LEVELS=[{id:"choose",emo:"🎯",title:"איזו מילה נכונה?"},{id:"missing",emo:"🔤",title:"האות החסרה"},
+ {id:"detective",emo:"🕵️‍♀️",title:"בלשית שגיאות"},{id:"build",emo:"🧩",title:"בני את המילה"},{id:"speed",emo:"⚡",title:"מרוץ 60 שניות"}];
+var app=document.getElementById("app");
+var store={get:function(k,d){try{var v=localStorage.getItem("spell_"+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},
+ set:function(k,v){try{localStorage.setItem("spell_"+k,JSON.stringify(v));}catch(e){}}};
+var stars=store.get("stars",{}),kidName=store.get("name",""),soundOn=store.get("sound",true),hard=store.get("hard",{}),best=store.get("best",0);
+var timers=[];function later(f,ms){var t=setTimeout(f,ms);timers.push(t);return t;}
+function clearTimers(){timers.forEach(clearTimeout);timers.forEach(clearInterval);timers=[];}
+function rnd(a,b){return a+Math.random()*(b-a);}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function totalStars(){var s=0;for(var k in stars)s+=stars[k];return s;}
+function girl(){return kidName?kidName:"אלופה";}
+function diffPos(a,b){for(var i=0;i<a.length;i++)if(a[i]!==b[i])return i;return 0;}
+function mark(w,pos){return esc(w.slice(0,pos))+'<span class="hl">'+esc(w[pos])+'</span>'+esc(w.slice(pos+1));}
+function sentHTML(s,inner){return esc(s).replace("___",inner);}
+function tip(it,bw){var p=diffPos(it.w,bw);return 'כותבים <span class="bigword" style="font-size:1.3em">'+mark(it.w,p)+'</span><br>עם <span class="hl">'+esc(it.w[p])+'</span> ולא עם '+esc(bw[p]);}
+function addHard(w){hard[w]=(hard[w]||0)+2;store.set("hard",hard);}
+function easeHard(w){if(hard[w]){hard[w]--;if(hard[w]<=0)delete hard[w];store.set("hard",hard);}}
+function hardWords(){return WORDS.filter(function(x){return hard[x.w];});}
+function pickWords(n,only){
+  var h=shuffle(hardWords()),out=[],seen={};
+  if(only){h.slice(0,n).forEach(function(x){out.push(x);});return out;}
+  h.slice(0,Math.ceil(n/2)).forEach(function(x){out.push(x);seen[x.w]=1;});
+  shuffle(WORDS).forEach(function(x){if(out.length<n&&!seen[x.w]){out.push(x);seen[x.w]=1;}});
+  return shuffle(out);
+}
+/* sound */
+var actx=null;
+function beep(fs,d,type){if(!soundOn)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+ fs.forEach(function(f,i){var o=actx.createOscillator(),g=actx.createGain();o.type=type||"sine";o.frequency.value=f;var t0=actx.currentTime+i*d;
+ g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.22,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(actx.destination);o.start(t0);o.stop(t0+d+.05);});}catch(e){}}
+function sOk(){beep([523,659,784],.11,"triangle");}function sBad(){beep([300,220],.16,"sawtooth");}
+function sTick(){beep([660],.06,"sine");}function sWin(){beep([523,659,784,1046,784,1046],.12,"triangle");}
+var heVoice=null;function lv(){if(!window.speechSynthesis)return;speechSynthesis.getVoices().forEach(function(v){if(!heVoice&&/^(he|iw)/i.test(v.lang))heVoice=v;});}
+if(window.speechSynthesis){lv();speechSynthesis.onvoiceschanged=lv;}
+function speak(t){if(!soundOn||!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="he-IL";if(heVoice)u.voice=heVoice;u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
+function confetti(){var em=["🎉","⭐","✨","🌟","📚","✏️","💜"];for(var i=0;i<26;i++){var d=document.createElement("div");d.className="confetti";d.textContent=pick(em);
+ d.style.left=rnd(0,100)+"vw";d.style.animationDuration=rnd(1.8,3.2)+"s";d.style.animationDelay=rnd(0,.5)+"s";document.body.appendChild(d);(function(x){setTimeout(function(){x.remove();},4200);})(d);}}
+/* chrome */
+function topbar(title){return '<div class="topbar"><button class="iconbtn" id="back">🏠</button><div class="pill">'+title+'</div><div class="row" style="margin:0"><button class="iconbtn" id="snd">'+(soundOn?"🔊":"🔇")+'</button><div class="pill">⭐ '+totalStars()+'</div></div></div>';}
+function wire(){var b=document.getElementById("back");if(b)b.onclick=home;var s=document.getElementById("snd");if(s)s.onclick=function(){soundOn=!soundOn;store.set("sound",soundOn);s.textContent=soundOn?"🔊":"🔇";if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();};}
+function prog(i,n){return '<div class="progress"><div style="width:'+(i/n*100)+'%"></div></div>';}
+var GAMES;
+function home(){
+  clearTimers();if(window.speechSynthesis)speechSynthesis.cancel();
+  var h='<div class="topbar"><div></div><div></div><div class="row" style="margin:0"><button class="iconbtn" id="snd">'+(soundOn?"🔊":"🔇")+'</button><div class="pill">⭐ '+totalStars()+'</div></div></div>';
+  h+='<div class="letters">';"אלופת האיות".split("").forEach(function(c,i){h+=c===" "?'<span style="background:none;box-shadow:none;width:14px"></span>':'<span style="background:'+COLORS[i%COLORS.length]+';animation-delay:'+(i*.15)+'s">'+c+'</span>';});h+='</div>';
+  h+='<div class="namebox"><input id="nm" maxlength="14" value="'+esc(kidName)+'" placeholder="✏️ השם שלי"><button class="big alt" id="hi">👋</button></div><div class="levels">';
+  LEVELS.forEach(function(l,i){var s=stars[l.id]||0;h+='<button class="lvl" data-l="'+i+'"><span class="emo">'+l.emo+'</span>'+l.title+'<span class="st">'+"⭐".repeat(s)+"☆".repeat(3-s)+'</span></button>';});
+  h+='</div><div class="row">';
+  var hw=hardWords().length;
+  if(hw)h+='<button class="big warm" id="rev">🔁 חזרה על '+hw+' מילים קשות</button>';
+  if(best)h+='<div class="pill">⚡ שיא: '+best+'</div>';
+  if(LEVELS.every(function(l){return stars[l.id];}))h+='<button class="big" id="cert">🏅 התעודה שלי</button>';
+  h+='</div>';
+  app.innerHTML=h;wire();
+  document.querySelectorAll(".lvl").forEach(function(b){b.onclick=function(){GAMES[+b.getAttribute("data-l")]();};});
+  document.getElementById("hi").onclick=function(){kidName=document.getElementById("nm").value.trim();store.set("name",kidName);sOk();speak("שלום "+girl()+"! בואי נהיה אלופות באיות");};
+  var r=document.getElementById("rev");if(r)r.onclick=function(){chooseGame(true);};
+  var c=document.getElementById("cert");if(c)c.onclick=certificate;
+}
+function finish(id,s,again,next){
+  if(id){stars[id]=Math.max(stars[id]||0,s);store.set("stars",stars);}
+  confetti();sWin();var p=pick(["כל הכבוד","מדהים","את אלופה","איזו כתיבה מושלמת"])+", "+girl()+"!";speak(p);
+  var hw=hardWords();
+  var h=topbar("סיימת!")+'<div class="cert pop"><div class="medal">🏆</div><h2>'+esc(p)+'</h2><div style="font-size:50px">'+"⭐".repeat(s)+"☆".repeat(3-s)+'</div>';
+  if(hw.length)h+='<p style="font-size:19px">📝 מילים לתרגל:</p><div class="hardlist">'+hw.slice(0,10).map(function(x){return '<span>'+x.e+' '+esc(x.w)+'</span>';}).join("")+'</div>';
+  h+='<div class="row"><button class="big gray" id="ag">🔁 שוב</button>'+(next?'<button class="big alt" id="nx">לשלב הבא ⬅️</button>':'')+'</div></div>';
+  app.innerHTML=h;wire();document.getElementById("ag").onclick=again;var n=document.getElementById("nx");if(n)n.onclick=next;
+}
+function starsFor(m){return m<=1?3:(m<=3?2:1);}
+/* 1 choose */
+function chooseGame(review){
+  clearTimers();var list=pickWords(10,review);if(!list.length){home();return;}var N=list.length,i=0,m=0;
+  function next(){clearTimers();if(i>=N){finish(review?null:"choose",starsFor(m),function(){chooseGame(review);},review?null:missingGame);return;}
+    var it=list[i],opts=shuffle([it.w].concat(it.bad.slice(0,2))),done=false;
+    var h=topbar(review?"🔁 חזרה":"איזו מילה נכונה?")+prog(i,N)+'<div class="card"><div class="emoji">'+it.e+'</div><div class="sent">'+sentHTML(it.s,'<span class="blank">?</span>')+'</div></div><div class="opts">';
+    opts.forEach(function(o){h+='<button class="opt" data-o="'+esc(o)+'">'+esc(o)+'</button>';});
+    h+='</div><div class="msg" id="m"></div>';app.innerHTML=h;wire();
+    document.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){if(done)return;done=true;var o=b.getAttribute("data-o"),ms=document.getElementById("m");
+      if(o===it.w){b.className="opt ok pop";sOk();easeHard(it.w);ms.className="msg ok";ms.innerHTML="נכון! 🎉";later(function(){i++;next();},1200);}
+      else{m++;addHard(it.w);sBad();b.className="opt no shake";document.querySelectorAll(".opt").forEach(function(x){if(x.getAttribute("data-o")===it.w)x.className="opt ok";});
+        ms.className="msg bad";ms.innerHTML=tip(it,o);later(function(){i++;next();},3200);}};});
+  }next();
+}
+/* 2 missing letter */
+function missingGame(){
+  clearTimers();var list=pickWords(10),N=list.length,i=0,m=0;
+  function next(){clearTimers();if(i>=N){finish("missing",starsFor(m),missingGame,detectiveGame);return;}
+    var it=list[i],p=diffPos(it.w,it.bad[0]),letters=[it.w[p]],done=false;
+    it.bad.forEach(function(b){if(diffPos(it.w,b)===p&&letters.indexOf(b[p])<0)letters.push(b[p]);});letters=shuffle(letters);
+    var word=esc(it.w.slice(0,p))+'<span class="box">?</span>'+esc(it.w.slice(p+1));
+    var h=topbar("האות החסרה")+prog(i,N)+'<div class="card"><div class="emoji">'+it.e+'</div><div class="bigword" id="bw">'+word+'</div><div class="sent" style="font-size:20px;color:var(--muted)">'+sentHTML(it.s,"___")+'</div></div><div class="opts">';
+    letters.forEach(function(c){h+='<button class="opt" style="min-width:100px" data-c="'+esc(c)+'">'+esc(c)+'</button>';});
+    h+='</div><div class="msg" id="m"></div>';app.innerHTML=h;wire();
+    document.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){if(done)return;done=true;var c=b.getAttribute("data-c"),ms=document.getElementById("m");
+      document.getElementById("bw").innerHTML=mark(it.w,p);
+      if(c===it.w[p]){b.className="opt ok pop";sOk();easeHard(it.w);ms.className="msg ok";ms.textContent="נכון! 🎉";later(function(){i++;next();},1300);}
+      else{m++;addHard(it.w);sBad();b.className="opt no shake";ms.className="msg bad";ms.innerHTML="אופס! ב\""+esc(it.w)+"\" כותבים "+esc(it.w[p]);later(function(){i++;next();},2800);}};});
+  }next();
+}
+/* 3 detective */
+function detectiveGame(){
+  clearTimers();var list=pickWords(8),N=list.length,i=0,m=0;
+  function next(){clearTimers();if(i>=N){finish("detective",starsFor(m),detectiveGame,buildGame);return;}
+    var it=list[i],bw=pick(it.bad),toks=it.s.split(" "),idx=-1,done=false;
+    toks.forEach(function(t,k){if(t.indexOf("___")>=0)idx=k;});
+    var shown=toks.map(function(t,k){return k===idx?t.replace("___",bw):t;}),fixed=toks[idx].replace("___",it.w);
+    var h=topbar("בלשית שגיאות")+prog(i,N)+'<h2>🔍 מצאי את המילה עם השגיאה</h2><div class="card"><div class="emoji">'+it.e+'</div><div>';
+    shown.forEach(function(t,k){h+='<button class="tok" data-k="'+k+'">'+esc(t)+'</button>';});
+    h+='</div></div><div class="msg" id="m"></div>';app.innerHTML=h;wire();
+    document.querySelectorAll(".tok").forEach(function(b){b.onclick=function(){if(done)return;var k=+b.getAttribute("data-k"),ms=document.getElementById("m");
+      if(k===idx){done=true;sOk();easeHard(it.w);b.className="tok ok pop";var off=toks[idx].indexOf("___");b.innerHTML=mark(fixed,off+diffPos(it.w,bw));ms.className="msg ok";ms.innerHTML="תפסת אותה! 🕵️‍♀️<br>"+tip(it,bw);later(function(){i++;next();},3000);}
+      else{m++;sBad();b.className="tok no shake";ms.className="msg bad";ms.textContent="המילה הזאת כתובה נכון. חפשי עוד!";
+        if(m>0&&b.getAttribute("data-miss")){}b.setAttribute("data-miss","1");addHard(it.w);}};});
+  }next();
+}
+/* 4 build */
+function buildGame(){
+  clearTimers();var list=pickWords(6),N=list.length,i=0,m=0;
+  function next(){clearTimers();if(i>=N){finish("build",starsFor(m),buildGame,speedGame);return;}
+    var it=list[i],p=diffPos(it.w,it.bad[0]),tiles=shuffle(it.w.split("").concat([it.bad[0][p]]).map(function(c,k){return {c:c,k:k};})),ans=[],done=false;
+    var h=topbar("בני את המילה")+prog(i,N)+'<div class="card"><div class="emoji">'+it.e+'</div><div class="sent">'+sentHTML(it.s,'<span class="blank">?</span>')+'</div><button class="iconbtn" id="say" style="margin-top:8px">🔊 שמעי</button></div>'+
+      '<div class="slots" id="sl"></div><div class="row" id="tl"></div><div class="row"><button class="big gray" id="un">↩️ מחיקה</button></div><div class="msg" id="m"></div>';
+    app.innerHTML=h;wire();
+    document.getElementById("say").onclick=function(){speak(it.s.replace("___",it.w));};
+    var tl=document.getElementById("tl");
+    tiles.forEach(function(t){var b=document.createElement("button");b.className="tile";b.textContent=t.c;b.onclick=function(){if(done||b.classList.contains("used"))return;b.classList.add("used");ans.push({c:t.c,b:b});sTick();draw();if(ans.length===it.w.length)check();};tl.appendChild(b);});
+    function draw(){var s="";for(var k=0;k<it.w.length;k++)s+='<div class="slot'+(ans[k]?" f":"")+'">'+(ans[k]?esc(ans[k].c):"")+'</div>';document.getElementById("sl").innerHTML=s;}
+    draw();
+    document.getElementById("un").onclick=function(){if(done||!ans.length)return;ans.pop().b.classList.remove("used");draw();};
+    var tries=0;
+    function check(){var got=ans.map(function(a){return a.c;}).join(""),ms=document.getElementById("m");
+      if(got===it.w){done=true;sOk();easeHard(it.w);ms.className="msg ok pop";ms.innerHTML='<span class="bigword">'+mark(it.w,p)+'</span><br>מושלם! 🎉';later(function(){i++;next();},1800);}
+      else{tries++;m++;addHard(it.w);sBad();document.getElementById("sl").className="slots shake";
+        if(tries>=2){done=true;ms.className="msg bad";ms.innerHTML='כך כותבים: <span class="bigword">'+mark(it.w,p)+'</span>';later(function(){i++;next();},3000);}
+        else{ms.className="msg bad";ms.textContent="כמעט! בדקי את האותיות 🧐";later(function(){ans.forEach(function(a){a.b.classList.remove("used");});ans=[];draw();document.getElementById("sl").className="slots";},900);}}}
+  }next();
+}
+/* 5 speed */
+function speedGame(){
+  clearTimers();var score=0,left=60,miss=0,pool=shuffle(WORDS),pi=0,busy=false;
+  var h=topbar("מרוץ 60 שניות")+'<div class="row"><div class="pill timer" id="t">⏱️ 60</div><div class="pill timer" id="sc">✅ 0</div></div>'+
+   '<h2>האם המילה כתובה נכון?</h2><div class="card"><div class="emoji" id="e"></div><div class="bigword" id="w"></div></div>'+
+   '<div class="opts"><button class="opt" id="y" style="background:#B2F2BB">✅ נכון</button><button class="opt" id="n" style="background:#FFC9C9">❌ שגוי</button></div><div class="msg" id="m"></div>';
+  app.innerHTML=h;wire();var cur,isOk;
+  function show(){if(pi>=pool.length){pool=shuffle(WORDS);pi=0;}cur=pool[pi++];isOk=Math.random()<.5;
+    document.getElementById("e").textContent=cur.e;var w=document.getElementById("w");w.textContent=isOk?cur.w:pick(cur.bad);w.className="bigword pop";busy=false;}
+  function ans(a){if(busy||left<=0)return;var ms=document.getElementById("m");
+    if(a===isOk){score++;sOk();document.getElementById("sc").textContent="✅ "+score;ms.className="msg ok";ms.textContent="👍";show();}
+    else{busy=true;miss++;sBad();if(!isOk)addHard(cur.w);ms.className="msg bad";ms.innerHTML='כותבים: <span class="bigword" style="font-size:1.4em">'+esc(cur.w)+'</span>';later(show,1400);}}
+  document.getElementById("y").onclick=function(){ans(true);};document.getElementById("n").onclick=function(){ans(false);};
+  show();
+  var iv=setInterval(function(){left--;var t=document.getElementById("t");if(t)t.textContent="⏱️ "+left;if(left<=0){clearInterval(iv);
+    var nb=score>best;if(nb){best=score;store.set("best",best);}
+    var s=score>=18?3:(score>=10?2:1);finish("speed",s,speedGame,null);if(nb)later(function(){var m=document.querySelector(".cert h2");if(m)m.insertAdjacentHTML("afterend",'<h2 style="color:var(--hl)">⚡ שיא חדש: '+score+'!</h2>');},50);}},1000);
+  timers.push(iv);
+}
+function certificate(){
+  clearTimers();confetti();sWin();speak("מזל טוב "+girl()+"! את אלופת האיות!");var d=new Date();
+  app.innerHTML=topbar("תעודה")+'<div class="cert pop"><div class="medal">🏅</div><h1>תעודת אלופת האיות</h1><h2 style="color:var(--pri)">'+esc(girl())+'</h2>'+
+   '<p style="font-size:21px">יודעת להבחין בין <b>ת / ט</b>, <b>א / ע</b>, <b>כ / ח / ק</b> ו־<b>ס / שׂ</b></p><div style="font-size:40px">⭐ '+totalStars()+' / 15</div>'+
+   '<p style="color:var(--muted)">'+d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear()+'</p><div class="row"><button class="big" id="hm">🏠</button></div></div>';
+  wire();document.getElementById("hm").onclick=home;
+}
+GAMES=[function(){chooseGame(false);},missingGame,detectiveGame,buildGame,speedGame];
+home();
+})();
+</script>
+</body>
+</html>
